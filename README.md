@@ -18,3 +18,11 @@ Requires Node 22+.
 It only recognizes the errors listed in `src/daftar-error.mjs`. No AI model is used.
 
 Built from wasit-labs/wasit-starter (MIT license), with AI assistance.
+
+## Web demo (testnet only)
+
+1. Run `npm start` in one terminal.
+2. In a second terminal, set `STELLAR_PRIVATE_KEY` to a testnet-only payer key, then run `node demo/web.mjs`.
+3. Open http://127.0.0.1:4500
+
+The key stays on your computer and is never sent to the browser.
