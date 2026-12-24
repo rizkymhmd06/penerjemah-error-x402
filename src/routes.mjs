@@ -10,6 +10,7 @@
 import express from "express";
 import { paymentMiddlewareFromConfig } from "@x402/express";
 import { ExactStellarScheme } from "@x402/stellar/exact/server";
+import { DAFTAR } from "./daftar-error.mjs";
 
 export const PRICE = "$0.01"; // keep it low: on mainnet the run pays it with your own funds
 export const LIFETIME_SECONDS = 60; // how long a signed payment stays valid (maxTimeoutSeconds); X402-11 needs 30 to 300
@@ -33,13 +34,15 @@ export function createRoutes({ facilitatorClient, network, payTo }) {
     ),
   );
 
-  // Paid. Replace this with what your service sells; keep a 4xx answer for a request it must refuse.
+  // Berbayar: terjemahkan pesan error. Jawaban 4xx tidak ditagih.
   router.post(ROUTE, express.json({ limit: "16kb" }), (req, res) => {
-    const topic = req.body?.topic;
-    if (typeof topic !== "string" || topic.trim() === "" || topic.length > 200) {
-      return res.status(400).json({ error: "topic is required (a string of 1 to 200 characters)" });
+    const pesan = req.body?.error;
+    if (typeof pesan !== "string" || pesan.trim() === "" || pesan.length > 2000) {
+      return res.status(400).json({ error: "error wajib diisi (teks 1 sampai 2000 karakter)" });
     }
-    return res.json({ topic, word: "serendipity", meaning: "a happy accident", network });
+    const cocok = DAFTAR.find((item) => item.pola.test(pesan));
+    if (!cocok) return res.status(404).json({ error: "pesan error ini belum dikenali" });
+    return res.json({ arti: cocok.arti, langkah: cocok.langkah, network });
   });
 
   // A body that is not JSON, or too large, gets a short JSON error (no stack trace). An error answer is never settled.

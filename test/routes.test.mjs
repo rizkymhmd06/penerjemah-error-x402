@@ -79,19 +79,20 @@ for (const network of ["stellar:testnet", "stellar:pubnet"]) {
 
 test("a valid request with a payment is answered 200 and settled once", async () => {
   await withSeller("stellar:testnet", async ({ url, facilitator }) => {
-    const response = await pay(url, await challenge(url), JSON.stringify({ topic: "stellar" }));
+    const response = await pay(url, await challenge(url), JSON.stringify({ error: "npm is not recognized" }));
     assert.equal(response.status, 200);
-    assert.equal((await response.json()).topic, "stellar");
+    assert.match((await response.json()).arti, /tidak ditemukan/);
     assert.deepEqual(facilitator.calls, { verify: 1, settle: 1 });
   });
 });
 
 const refused = [
-  ["the reject case (no topic)", JSON.stringify({ note: "no topic here" }), "application/json", 400],
-  ["an empty topic", JSON.stringify({ topic: "  " }), "application/json", 400],
+  ["the reject case (no error)", JSON.stringify({ note: "tanpa pesan error" }), "application/json", 400],
+  ["an empty error", JSON.stringify({ error: "  " }), "application/json", 400],
+  ["an unknown error", JSON.stringify({ error: "xyz" }), "application/json", 404],
   ["a body that is not JSON", "{not json", "application/json", 400],
-  ["a body over 16 KB", JSON.stringify({ topic: "x".repeat(17 * 1024) }), "application/json", 413],
-  ["a body that is not sent as JSON", "topic=stellar", "application/x-www-form-urlencoded", 400],
+  ["a body over 16 KB", JSON.stringify({ error: "x".repeat(17 * 1024) }), "application/json", 413],
+  ["a body that is not sent as JSON", "error=abc", "application/x-www-form-urlencoded", 400],
 ];
 for (const [what, body, contentType, status] of refused) {
   test(`${what}: refused with ${status} after the payment is verified, and not settled`, async () => {
